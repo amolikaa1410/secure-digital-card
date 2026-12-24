@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ card.full_name }}{% endblock %}
+{% block body %}
+{% if not proof.verified %}
+<p class="flash error" role="alert">This record was changed after it was created. Do not trust the details below.</p>
+{% endif %}
+<div class="grid">
+  <section class="panel">
+    <h2>Digital Card</h2>
+    <p class="name">{{ card.full_name }}</p>
+    <p>{{ card.job_title }}</p>
+    <p><span class="muted">Email</span> {{ email if email is not none else "Cannot be decrypted" }}</p>
+    <p><span class="muted">Phone</span> {{ phone if phone is not none else "Cannot be decrypted" }}</p>
+    {% if email is not none and phone is not none %}
+    <span class="pill good">Encrypted and stored</span>
+    {% else %}
+    <span class="pill bad">Decryption failed</span>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>Security Verification</h2>
+    <ul class="checks">
+      {% for label, passed in checks %}
+      <li><span class="{{ 'ok' if passed else 'no' }}" aria-hidden="true">{{ '✓' if passed else '✕' }}</span> {{ label }}{% if not passed %} <span class="no">failed</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="panel wide">
+    <h2>Blockchain Record</h2>
+    <p class="muted">Simulated transaction reference</p>
+    <p>Transaction ID: {{ proof.transaction_id or "none found" }}</p>
+    <p>Hash in the ledger: <code>{{ proof.ledger_hash or "none found" }}</code></p>
+    <p>Hash of the card now: <code>{{ proof.current_hash }}</code></p>
+    {% if proof.verified %}
+    <span class="pill good">Integrity verified</span>
+    {% else %}
+    <span class="pill bad">Modification detected</span>
+    {% endif %}
+    {% if not proof.chain_valid %}<span class="pill bad">Ledger chain broken</span>{% endif %}
+  </section>
+  <details class="panel wide">
+    <summary>What the database really stores</summary>
+    <table>
+      {% for column in card.keys() %}
+      <tr><th>{{ column }}</th><td><code>{{ card[column] }}</code></td></tr>
+      {% endfor %}
+    </table>
+  </details>
+</div>
+{% endblock %}

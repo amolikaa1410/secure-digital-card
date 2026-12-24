@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Secure Digital Card{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="shell">
+  <header>
+    <a class="brand" href="{{ url_for('cards') }}"><span class="ok" aria-hidden="true">✓</span> Secure Digital Card</a>
+    {% if g.user %}
+    <div class="who">
+      <span class="pill good">Authenticated</span>
+      <span>{{ g.user.username }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="quiet">Log out</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+  {% for kind, message in get_flashed_messages(with_categories=true) %}
+  <p class="flash {{ kind }}" role="status">{{ message }}</p>
+  {% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

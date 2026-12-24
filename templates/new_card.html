@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create a card{% endblock %}
+{% block body %}
+<section class="panel narrow">
+  <h1>Create a digital card</h1>
+  <p class="muted">Dummy data only. Email and phone are encrypted before they are saved.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name <input name="full_name" maxlength="200" placeholder="Alice Sharma" value="{{ request.form.full_name }}" required autofocus></label>
+    <label>Job title <input name="job_title" maxlength="200" placeholder="Software Developer" value="{{ request.form.job_title }}" required></label>
+    <label>Email <input name="email" type="email" maxlength="200" placeholder="alice@example.com" value="{{ request.form.email }}" required></label>
+    <label>Phone <input name="phone" type="tel" maxlength="200" placeholder="+91 00000 00000" value="{{ request.form.phone }}" required></label>
+    <button>Encrypt and save</button>
+  </form>
+</section>
+{% endblock %}

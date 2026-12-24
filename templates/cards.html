@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My cards{% endblock %}
+{% block body %}
+<div class="row"><h1>My cards</h1><a class="button" href="{{ url_for('new_card') }}">Create a card</a></div>
+{% for card in cards %}
+<a class="panel link" href="{{ url_for('show_card', card_id=card.id) }}">
+  <strong>{{ card.full_name }}</strong>
+  <span class="muted">{{ card.job_title }} · card {{ card.id }}</span>
+</a>
+{% else %}
+<section class="panel"><p class="muted">You have no cards yet. Create one with dummy data.</p></section>
+{% endfor %}
+{% endblock %}
