@@ -10,4 +10,8 @@
 {% else %}
 <section class="panel"><p class="muted">You have no cards yet. Create one with dummy data.</p></section>
 {% endfor %}
+<form class="panel open-card" action="{{ url_for('open_card') }}">
+  <label>Open a card by number <input name="number" type="number" min="1" max="999999999" required></label>
+  <button>Open</button>
+</form>
 {% endblock %}

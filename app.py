@@ -196,6 +196,16 @@ def create_app(data_dir=None):
             return redirect(url_for("show_card", card_id=card_id))
         return render_template("new_card.html")
 
+    @app.get("/open-card")
+    @login_required
+    def open_card():
+        """Go to a card by its number. show_card still checks who owns it."""
+        number = request.args.get("number", type=int)
+        if number is None or not 1 <= number <= 999999999:
+            flash("Type a card number, such as 1.", "error")
+            return redirect(url_for("cards"))
+        return redirect(url_for("show_card", card_id=number))
+
     @app.get("/cards/<int:card_id>")
     @login_required
     def show_card(card_id):

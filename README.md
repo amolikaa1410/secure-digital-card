@@ -12,7 +12,7 @@ Use dummy data only.
    missing, install it from https://www.python.org/downloads/
 3. Start the app with `sh start.sh`. The first start needs internet to download
    the libraries.
-4. Open http://127.0.0.1:5050 in your browser.
+4. The app opens in your browser. If it does not, open http://127.0.0.1:5050
 
 Press Control+C in Terminal to stop. Your data stays in the `instance` folder.
 

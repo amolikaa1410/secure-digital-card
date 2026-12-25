@@ -46,3 +46,5 @@ th { text-align: left; font-weight: 500; color: var(--muted); padding: .3rem 1re
 .wide-label { display: block; margin: 0 0 .9rem; }
 .start-over { margin-left: 1rem; }
 .steps { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .8rem; }
+.open-card { display: flex; gap: .8rem; align-items: end; margin-top: 1rem; }
+.open-card label { margin: 0; }

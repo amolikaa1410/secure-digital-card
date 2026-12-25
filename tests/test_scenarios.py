@@ -166,6 +166,16 @@ def page_values(response):
     return dict(re.findall(r'<code id="(\w+)">([^<]*)</code>', page))
 
 
+def test_open_card_by_number_still_checks_the_owner(alice, tmp_path):
+    assert alice.client.get("/open-card?number=1", follow_redirects=True).status_code == 200
+    bob = Browser(tmp_path)
+    bob.sign_in("bob")
+    denied = bob.client.get("/open-card?number=1", follow_redirects=True)
+    assert denied.status_code == 403 and b"alice@example.com" not in denied.data
+    for bad in ("", "abc", "0", "-1", "9" * 30):
+        assert bob.get("/open-card?number=" + bad).headers["Location"] == "/"
+
+
 def test_generator_starts_blank(alice):
     alice.post("/encryption", text="hello")
     page = alice.get("/encryption").get_data(as_text=True)
