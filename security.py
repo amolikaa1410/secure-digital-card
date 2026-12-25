@@ -74,6 +74,13 @@ def decrypt_field(key, stored, owner_id, field):
         raise DecryptionError(field) from error
 
 
+def flip_one_bit(stored):
+    """Return the stored value with one bit of its ciphertext changed."""
+    raw = bytearray(base64.b64decode(stored))
+    raw[12] ^= 1
+    return base64.b64encode(raw).decode()
+
+
 # --- Integrity: SHA-256 fingerprint of a whole record -----------------------
 
 def sha256_of(record):

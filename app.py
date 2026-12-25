@@ -12,7 +12,8 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 import ledger
 from database import card_hash, connect, create_tables
 from security import (DecryptionError, check_password, decrypt_field,
-                      encrypt_field, hash_password, load_or_create_key)
+                      encrypt_field, flip_one_bit,
+                      hash_password, load_or_create_key)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -210,6 +211,47 @@ def create_app(data_dir=None):
         ]
         return render_template("card.html", card=card, email=email, phone=phone,
                                proof=proof, checks=checks)
+
+    # --- Encryption generator, for explaining AES-256-GCM --------------------
+
+    @app.route("/encryption", methods=["GET", "POST"])
+    @login_required
+    def encryption_demo():
+        """Encrypt any text with a random test key. Nothing here is saved."""
+        if request.method == "GET":
+            return render_template("encryption.html")  # blank until text is typed
+        text = request.form.get("text", "").strip()
+        if not 1 <= len(text) <= 200:
+            flash("Type between 1 and 200 characters.", "error")
+            return render_template("encryption.html")
+        # Keep the same test key between clicks. It is never the app's real key.
+        try:
+            key = bytes.fromhex(request.form.get("test_key", ""))
+        except ValueError:
+            key = b""
+        if len(key) != 32:
+            key = os.urandom(32)
+        # Show the last result only when the text is the same, so they can be compared.
+        same_text = request.form.get("previous_text") == text
+        previous = request.form.get("previous") if same_text else None
+
+        owner = g.user["id"]
+        stored = encrypt_field(key, text, owner, "demo")
+
+        def try_to_decrypt(key, value):
+            try:
+                return decrypt_field(key, value, owner, "demo")
+            except DecryptionError:
+                return None
+
+        attempts = [
+            ("Correct key", try_to_decrypt(key, stored)),
+            ("Wrong key", try_to_decrypt(os.urandom(32), stored)),
+            ("Data changed", try_to_decrypt(key, flip_one_bit(stored))),
+        ]
+        return render_template(
+            "encryption.html", text=text, test_key=key.hex(), stored=stored,
+            previous=previous, attempts=attempts)
 
     # --- The same data as a JSON API -----------------------------------------
 

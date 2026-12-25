@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Encryption generator{% endblock %}
+{% block body %}
+<h1>Encryption generator</h1>
+<form method="post" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if stored %}
+  <input type="hidden" name="test_key" value="{{ test_key }}">
+  <input type="hidden" name="previous" value="{{ stored }}">
+  <input type="hidden" name="previous_text" value="{{ text }}">
+  {% endif %}
+  <label class="wide-label">Type any made-up text
+    <input name="text" value="{{ text }}" maxlength="200" autocomplete="off" required{% if not stored %} autofocus{% endif %}>
+  </label>
+  <button>{{ "Encrypt again" if stored else "Encrypt" }}</button>
+  {% if stored %}<a class="start-over" href="{{ url_for('encryption_demo') }}">Start over</a>{% endif %}
+</form>
+
+{% if stored %}
+<ol class="steps">
+  <li class="panel">
+    <h2>1. Secret key</h2>
+    <p class="muted">A random test key. It locks and unlocks the text.</p>
+    <code id="key">{{ test_key }}</code>
+  </li>
+  <li class="panel">
+    <h2>2. What the database stores</h2>
+    <p class="muted">The scrambled text. Nobody can read it without the key.</p>
+    <code id="stored">{{ stored }}</code>
+    {% if previous %}
+    <p class="muted">Same text, encrypted last time:</p>
+    <code id="previous">{{ previous }}</code>
+    {% endif %}
+  </li>
+  <li class="panel">
+    <h2>3. Who can open it</h2>
+    <table>
+      {% for label, result in attempts %}
+      <tr><th>{{ label }}</th><td>{% if result is not none %}<span class="ok">Opened:</span> {{ result }}{% else %}<span class="no">Refused</span>{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </li>
+</ol>
+{% endif %}
+{% endblock %}

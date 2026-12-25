@@ -36,6 +36,7 @@ This also deletes the encryption key, so the old data cannot be recovered.
 - `security.py`: password hashing, encryption and record hashing
 - `database.py`: the main database
 - `ledger.py`: the simulated blockchain
+- `templates/encryption.html`: the encryption generator, which uses random test keys
 - `inspect_db.py`, `tamper.py`: demo helpers
 - `tests/test_scenarios.py`: one test per demo scenario, plus extra checks
 

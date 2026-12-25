@@ -1,10 +1,12 @@
 """One test for each live demo scenario in the plan, plus a few extra checks."""
+import base64
 import os
 import re
 import sqlite3
 import sys
 
 import pytest
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app import create_app  # noqa: E402
@@ -156,3 +158,54 @@ def test_form_without_token_is_rejected(tmp_path):
     client = create_app(str(tmp_path)).test_client()
     form = {"username": "alice", "password": PASSWORD}
     assert client.post("/register", data=form).status_code == 400
+
+
+def page_values(response):
+    """Read the values shown on the encryption generator page."""
+    page = response.get_data(as_text=True)
+    return dict(re.findall(r'<code id="(\w+)">([^<]*)</code>', page))
+
+
+def test_generator_starts_blank(alice):
+    alice.post("/encryption", text="hello")
+    page = alice.get("/encryption").get_data(as_text=True)
+    assert 'id="key"' not in page and "Opened" not in page and "hello" not in page
+
+
+def test_generator_encrypts_any_text(alice):
+    shown = page_values(alice.post("/encryption", text="hello"))
+    raw = base64.b64decode(shown["stored"])
+    assert AESGCM(bytes.fromhex(shown["key"])).decrypt(
+        raw[:12], raw[12:], b"user:1|field:demo") == b"hello"
+
+
+def test_generator_same_text_gives_a_new_result(alice):
+    first = page_values(alice.post("/encryption", text="alice@example.com"))
+    form = {"test_key": first["key"], "previous": first["stored"],
+            "previous_text": "alice@example.com"}
+    second = page_values(alice.post("/encryption", text="alice@example.com", **form))
+    assert second["key"] == first["key"] and second["previous"] == first["stored"]
+    assert second["stored"] != first["stored"]
+    other = page_values(alice.post("/encryption", text="other text", **form))
+    assert "previous" not in other
+
+
+def test_generator_refuses_wrong_decryption(alice):
+    page = alice.post("/encryption", text="hello").get_data(as_text=True)
+    assert page.count("Refused") == 2 and page.count("Opened") == 1
+
+
+def test_generator_never_shows_the_real_key(alice, tmp_path):
+    key = (tmp_path / "encryption.key").read_bytes()
+    assert key.hex() not in alice.post("/encryption", text="hello").get_data(as_text=True)
+
+
+def test_generator_handles_bad_input(alice):
+    for form in ({"text": ""}, {"text": "x" * 201},
+                 {"text": "<b>hi</b>", "test_key": "zz"}):
+        response = alice.post("/encryption", **form)
+        assert response.status_code == 200 and b"<b>hi" not in response.data
+
+
+def test_generator_needs_a_login(tmp_path):
+    assert Browser(tmp_path).get("/encryption").status_code == 302

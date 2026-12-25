@@ -43,3 +43,6 @@ summary { cursor: pointer; }
 table { margin-top: 1rem; border-collapse: collapse; }
 th { text-align: left; font-weight: 500; color: var(--muted); padding: .3rem 1rem .3rem 0; vertical-align: top; }
 @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+.wide-label { display: block; margin: 0 0 .9rem; }
+.start-over { margin-left: 1rem; }
+.steps { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .8rem; }
